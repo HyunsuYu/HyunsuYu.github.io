@@ -1402,14 +1402,16 @@
             },
             'visualwave': {
                 title: 'Visual Wave : VN Authoring Framework',
-                links: [['PAPER', 'assets/papers/VisualWavePaper.pdf'], ['VISUAL WAVE DOC', 'https://galvanized-soda-726.notion.site/Visual-Wave-2e315b43f51680ab8ce9d32b5c43773d'], ['VS CODE EXTENSION', 'https://drive.google.com/file/d/1jthhRwlaB8bJXeVXcg_yJlSimpkSPBiJ/view?usp=sharing']],
-                tags: ['Sole Research', 'First Author', 'Framework', 'DSL / LSP', 'Unity / Godot'],
+                links: [['GITHUB', 'https://github.com/Visual-Wave/VisualWave'], ['OPENUPM', 'https://openupm.com/packages/com.visual-wave.visualwave/'], ['DOCS', 'https://visual-wave.github.io/VisualWave/'], ['PAPER', 'assets/papers/VisualWavePaper.pdf'], ['VISUAL WAVE DOC', 'https://galvanized-soda-726.notion.site/Visual-Wave-2e315b43f51680ab8ce9d32b5c43773d'], ['VS CODE EXTENSION', 'https://drive.google.com/file/d/1jthhRwlaB8bJXeVXcg_yJlSimpkSPBiJ/view?usp=sharing']],
+                tags: ['Sole Research', 'First Author', 'Framework', 'DSL / LSP', 'Unity / Godot', 'OpenUPM'],
                 desc: `비주얼 노벨 시나리오의 **작성–편집–구동**을 포괄하는 엔진 독립 저작 프레임워크 **Visual Wave(VW)**입니다.
 
                 핵심은 실시간 그래픽스의 **렌더 스테이트 테이블(render state table)**에서 착안한 **프레임-스테이트 실행 모델**로, 비종단 명령은 현재 프레임 상태에 누적되고 대사·선택지 같은 종단 명령에서 누적 상태를 채널별 핸들러로 일괄 반영(commit)하며, 상충은 최종 반영(last-write-wins)으로 해소합니다.
 
-                2026 한국멀티미디어학회 추계학술발표대회(제29권 2호)에 포스터 논문으로 **게재 승인**되었으며, **주 연구는 단독으로 수행**했습니다. (지도교수: 고정국)`,
-                tech: ['C#', 'Engine-independent Core', 'DSL (.vwso / .vwsor / .vwsmr)', 'VS Code LSP', 'Unity', 'Godot'],
+                2026 한국멀티미디어학회 추계학술발표대회(제29권 2호)에 포스터 논문으로 **게재 승인**되었으며, **주 연구는 단독으로 수행**했습니다. (지도교수: 고정국)
+
+                현재는 텍스트 대본으로 비주얼 노벨을 만드는 **Unity 6 패키지**로 정리해 **OpenUPM에 등록**했습니다. (com.visual-wave.visualwave · v1.0.1 · MIT · Unity 6000.0 이상)`,
+                tech: ['C#', 'Engine-independent Core', 'DSL (.vwso / .vwsor / .vwsmr)', 'VS Code LSP', 'Unity 6 Package (OpenUPM)', 'MCP Server', 'Godot'],
                 challenges: `# 3계층 관심사 분리
                 - 콘텐츠를 **시나리오 · 자원 · 시스템** 세 계층으로 분리해 작가와 프로그래머의 관심사를 나눔.
                 - 코어 라이브러리(DSL 해석 + 프레임-스테이트 실행), 엔진별 런타임, VS Code 편집 지원의 세 컴포넌트로 구성.
@@ -1424,14 +1426,20 @@
                 - **표 3** 대사 1자당 약 30.0B → 약 4.7B, 상태 중복률 85.4% → 0%(변화분만 기재), 화면 1회 기재량 11개 → 평균 1.14개.
                 - **런타임 계측** .NET Framework 4.8 Release, 워밍업 3회 후 15회 반복 중앙값 기준으로 55개 시나리오 전체 적재·파싱 약 11.5ms. 화면 1회 프레임 상태 구성은 평균 약 0.16ms, 적재 후 관리 힙은 약 0.48MB입니다. 코어 측 비용이며 전체 게임 프레임 시간이 아닙니다.
                 # 엔진 독립성 실증
-                - Unity 런타임으로 상용 수준 작품에 적용하고, **Godot 4.7 Vulkan**에서 동일 코어·시나리오·자원·시스템 파일을 수정 없이 재사용했습니다. Godot 실증은 **배경·대사 채널의 최소 사례**이며, 캐릭터·음향·연출 등 나머지 채널은 추가 구현이 필요합니다.`,
+                - Unity 런타임으로 상용 수준 작품에 적용하고, **Godot 4.7 Vulkan**에서 동일 코어·시나리오·자원·시스템 파일을 수정 없이 재사용했습니다. Godot 실증은 **배경·대사 채널의 최소 사례**이며, 캐릭터·음향·연출 등 나머지 채널은 추가 구현이 필요합니다.
+                # Unity 패키지 배포 (OpenUPM)
+                - Unity 6 패키지 com.visual-wave.visualwave로 OpenUPM에 등록 (v1.0.1 · 2026.12.12 게시 · MIT 라이선스 · Unity 6000.0 이상).
+                - 화면 처리기 교체, 원클릭 프로젝트 설정, AI 도우미용 MCP 서버를 패키지에 포함.
+                - 설치: Unity Project Settings > Package Manager > Scoped Registries에 URL https://package.openupm.com, Scope com.visual-wave를 추가한 뒤 패키지 설치.
+                - 문서 사이트를 한국어·영어·일본어·중국어(간체) 4개 언어로 제공.`,
                 achievements: [
                     '엔진 독립 코어 + 엔진별 런타임 + VS Code LSP로 구성된 완결형 VN 저작 프레임워크 설계·구현',
                     '상용 수준 VN(ALCOHOL FREE) 적용: 4개 루트 / 55 Scenes / 3,035 Commands (대사 2,497)',
                     '이전 노드그래프 대비 대사 1자당 저장 약 30.0B → 약 4.7B (약 1/6), 상태 중복률 85.4% → 0%; 화면 1회 기재량 11 → 평균 1.14개',
                     '코어 계측: 55개 시나리오 적재·파싱 중앙값 약 11.5ms / 화면 상태 구성 평균 약 0.16ms / 적재 후 관리 힙 약 0.48MB (.NET Framework 4.8 Release)',
                     'Godot에서 동일 코어·시나리오·자원·시스템 파일 재사용: 배경·대사 채널의 최소 구동 사례로 엔진 독립성 실증',
-                    '2026 한국멀티미디어학회 추계학술발표대회 논문 게재 승인 (제29권 2호 · 포스터 · 제1저자, 단독 연구)'
+                    '2026 한국멀티미디어학회 추계학술발표대회 논문 게재 승인 (제29권 2호 · 포스터 · 제1저자, 단독 연구)',
+                    'Unity 6 패키지로 OpenUPM 등록: com.visual-wave.visualwave v1.0.1 (MIT) · 4개 언어 문서 사이트'
                 ],
                 video: '',
                 images: [
@@ -2313,6 +2321,7 @@ const RECORDS = [
     { d: '', cat: 'CERT', g: 'certs', t: 'GitHub Foundations' },
 
     // --- MILESTONES (former timeline) ---
+    { d: '2026.12', cat: 'MILESTONE', g: 'ms2026', hl: true, t: 'Visual Wave 1.0.1 — Unity 6 패키지로 OpenUPM 등록', s: 'com.visual-wave.visualwave · MIT · 4개 언어 문서', l: [['m', 'visualwave', 'Visual Wave'], ['u', 'https://openupm.com/packages/com.visual-wave.visualwave/', 'OpenUPM'], ['u', 'https://visual-wave.github.io/VisualWave/', 'DOCS']] },
     { d: '2026.10', cat: 'MILESTONE', g: 'ms2026', t: 'FINS 개발 (UPTRANDING Game Jam, 2박 3일)', l: [['m', 'fins', 'FINS']] },
     { d: '2026.08', cat: 'MILESTONE', g: 'ms2026', t: '제1회 UPTRANDING 게임잼' },
     { d: '2026.01', cat: 'MILESTONE', g: 'ms2026', t: '포우포우 위치 (Global Game Jam, 3 days)', l: [['u', 'https://hyunsuyu.github.io/PowPowWitchHome/', '포우포우 위치']] },
@@ -2417,7 +2426,7 @@ const WORKS = [
       meta: 'SOLO DEV · 2023.07–2024.06', stat: '> 270M tiles · 51.26 FPS host', tags: [['inv', 'KMMS PAPER'], ['line', 'PARALLEL'], ['line', 'IPC']] },
     { id: 'visualwave', field: 'TOOLS', year: '2026', unit: 'UNIT 03', label: 'PAPER · 2026',
       img: 'assets/thumbs/papers/vw-godot-demo.jpg', title: 'Visual Wave', star: true,
-      meta: 'SOLE RESEARCH · 2025.05–', stat: '> 대사 1자당 30.0B → 4.7B', tags: [['inv', 'KMMS PAPER'], ['line', 'DSL'], ['line', 'LSP']] },
+      meta: 'SOLE RESEARCH · 2025.05–', stat: '> 대사 1자당 30.0B → 4.7B', tags: [['inv', 'KMMS PAPER'], ['line', 'OPENUPM'], ['line', 'DSL'], ['line', 'LSP']] },
     { id: 'book', field: 'TOOLS', year: '2026', unit: 'UNIT 04', label: 'BOOK · 2026', top: true,
       img: 'assets/thumbs/drive/1hL3dtbTbEqQsb75rJ8j2BDkalzJNm7Td.jpg', title: 'More Deeper C++',
       meta: 'WRITER / INSTRUCTOR · 2026.07.30', stat: '> 222p · ISBN · 8 stores', tags: [['inv', 'PUBLISHED'], ['line', 'PAID COURSE']] },
