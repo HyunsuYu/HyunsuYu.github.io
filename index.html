@@ -2019,10 +2019,16 @@
             document.querySelector('.modal-body').scrollTop = 0;
 
             modal.style.display = 'flex';
+            if (location.hash === '#works' && workById(id)) {
+                history.replaceState(history.state, '', '#works/' + id);
+            }
             document.body.style.overflow = 'hidden'; 
         }
 
         function closeModal() {
+            if (location.hash.startsWith('#works/')) {
+                history.replaceState(history.state, '', '#works');
+            }
             modal.style.display = 'none';
             mVideo.src = ''; 
             document.body.style.overflow = 'auto'; 
@@ -2538,12 +2544,17 @@ function worksGroupsHtml() {
         const D_SCREENS = ['profile', 'works', 'records', 'contact'];
         const D_LABEL = { profile: 'PROFILE', works: 'WORKS', records: 'RECORDS', contact: 'SKILLS & CONTACT' };
         function showScreen(name) {
+            // Resolve shared project URLs only against the portfolio catalog.
+            const project = name.startsWith('works/') && workById(name.slice('works/'.length));
+            if (name.startsWith('works/')) name = 'works';
             if (!D_SCREENS.includes(name)) name = 'profile';
             D_SCREENS.forEach(s => document.getElementById('scr-' + s).classList.toggle('active', s === name));
             document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.dataset.screen === name));
             document.getElementById('d-crumb').textContent = 'SYSTEM / ' + D_LABEL[name];
             try { history.replaceState(null, '', location.pathname + location.search + '#' + name); } catch (e) { }
             window.scrollTo(0, 0);
+            if (project) openModal(project.id);
+            else if (modal.style.display === 'flex') closeModal();
         }
         (function () {
             document.querySelectorAll('nav a').forEach(a => {
