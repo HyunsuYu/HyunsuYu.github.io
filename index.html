@@ -642,7 +642,26 @@
             display: block; width: 100%; height: 100%; aspect-ratio: 16 / 9;
             border: 0; background: #0c0a0a; cursor: zoom-in;
         }
-        .c-thumb picture { display: contents; }
+        .c-thumb picture, .m-media:not(.no-video) .motion-gallery picture, .video-cover picture { display: contents; }
+        .video-cover {
+            display: block; width: 100%; height: 100%; padding: 0; border: 0;
+            position: relative; background: #140d09; cursor: pointer;
+        }
+        .video-cover img { width: 100%; height: 100%; display: block; object-fit: contain; }
+        .video-cover:focus-visible { outline: 3px solid var(--accent-color); outline-offset: 3px; }
+        .video-cover .c-play { padding: 5px 10px; font-size: .85rem; }
+        @media (min-width: 901px) {
+            .m-media:has(.motion-gallery):not(.no-video) { grid-template-columns: minmax(0, 2.12fr) minmax(0, 1fr); }
+            .m-media:not(.no-video) .motion-gallery { padding: 0; align-content: space-between; }
+        }
+        @media (max-width: 900px) {
+            .m-media:not(.no-video) .motion-gallery {
+                display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0;
+            }
+        }
+        @media (max-width: 600px) {
+            .m-media:not(.no-video) .motion-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
         @media (max-width: 900px) {
             .motion-gallery { scroll-snap-type: x proximity; }
             .motion-gallery button { scroll-snap-align: start; }
@@ -1538,15 +1557,27 @@
                     'Publishing offer from Toei Company, Ltd.'
                 ],
                 video: 'https://www.youtube.com/embed/0zjffUXC2mY?si=ZXALTqGyTW0VSl9r',
+                videoCover: 'assets/thumbs/alcoholfree/toast.gif',
+                fullSizeStills: true,
                 images: [
-                    'assets/drive/1CQ0YbnwkTXd9GETlGyYntF7dryhofqtp.png',
-                    'assets/drive/1kle9FyESR8IzbAORMMMMy8isKC0PG9ch.png',
-                    'assets/drive/1gaCl93bfKaSHVaSoRmW0L_XcZ1P5kwGa.png',
-                    'https://hyunsuyu.github.io/ALCOHOL-FREE/src/%EC%95%95%EC%83%9D%ED%8A%B8%20%EC%BB%B7%EC%94%AC.png',
-                    'https://hyunsuyu.github.io/ALCOHOL-FREE/src/%EC%86%8C%EB%B9%84%EB%87%BD%20%EC%BB%B7%EC%94%AC.png',
-                    'https://hyunsuyu.github.io/ALCOHOL-FREE/src/%EC%82%AC%EC%BC%80%20%EC%BB%B7%EC%94%AC.png',
-                    'https://hyunsuyu.github.io/ALCOHOL-FREE/src/%EA%B9%94%EB%A3%A8%EC%95%84%20%EC%BB%B7%EC%94%AC.png',
-                    'https://hyunsuyu.github.io/ALCOHOL-FREE/src/%ED%9E%99%EB%85%B8%ED%8B%B1%20%EC%BB%B7%EC%94%AC.png'
+                    'assets/alcoholfree/welcome.gif',
+                    'assets/alcoholfree/pour.gif',
+                    'assets/alcoholfree/mojito.gif',
+                    'assets/alcoholfree/town.gif',
+                    'assets/alcoholfree/choice.gif',
+                    'assets/alcoholfree/ledger.gif',
+                    'assets/alcoholfree/roa.gif',
+                    'assets/alcoholfree/mata.gif'
+                ],
+                motionAlts: [
+                    '바를 찾은 강로아, 마타 하리, 시노노메 하야세와 나누는 첫 대화',
+                    '바텐더가 잔에 샴페인을 따르는 조주 미니게임',
+                    '라임을 올려 사케 모히또를 완성하고 정확도 100%를 받는 장면',
+                    '마을 지도에서 갤러리를 지나 카페로 이동하는 장면',
+                    '카페에서 강로아에게 쉬는 날의 취미를 물어보는 대화 선택지',
+                    '가계부에서 프롤로그 정산 금액과 로아와의 대화 선택 기록을 확인하는 장면',
+                    '카페에서 커피를 건네는 강로아',
+                    '햇살이 드는 작업실에서 천을 든 마타 하리'
                 ]
             },
             'hearts': {
@@ -2024,8 +2055,30 @@
                 });
             }
 
-            // Video
-            if(data.video) {
+            // A local poster keeps the project artwork independent of the video host.
+            mVideoContainer.querySelector('.video-cover')?.remove();
+            mVideo.hidden = false;
+            if (data.video && data.videoCover) {
+                mVideoContainer.style.display = 'block';
+                mVideo.removeAttribute('src');
+                mVideo.hidden = true;
+                const cover = document.createElement('button');
+                cover.type = 'button';
+                cover.className = 'video-cover';
+                cover.setAttribute('aria-label', data.title + ' YouTube 영상 재생');
+                const wide = data.videoCover.replace('assets/thumbs/', 'assets/');
+                cover.innerHTML = motionPreview(data.videoCover, data.videoCover.replace(/\.gif$/, '.jpg'), '', wide) +
+                    '<span class="c-play">▶ YouTube</span>';
+                cover.onclick = () => {
+                    const url = new URL(data.video);
+                    url.searchParams.set('autoplay', '1');
+                    cover.remove();
+                    mVideo.hidden = false;
+                    mVideo.src = url.href;
+                    mVideo.focus();
+                };
+                mVideoContainer.appendChild(cover);
+            } else if (data.video) {
                 mVideoContainer.style.display = 'block';
                 mVideo.src = data.video;
             } else {
@@ -2043,8 +2096,12 @@
                         const preview = src.replace('assets/', 'assets/thumbs/');
                         const button = document.createElement('button');
                         button.type = 'button';
-                        button.innerHTML = motionPreview(preview, preview.replace(/\.gif$/, '.jpg'), data.motionAlts[index]);
-                        button.onclick = () => openLightbox(src, data.motionAlts[index]);
+                        const still = preview.replace(/\.gif$/, '.jpg');
+                        button.innerHTML = motionPreview(preview, still, data.motionAlts[index]);
+                        button.onclick = () => {
+                            const reduce = data.fullSizeStills && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                            openLightbox(reduce ? still : src, data.motionAlts[index]);
+                        };
                         mGallery.appendChild(button);
                         return;
                     }
@@ -2121,7 +2178,7 @@
                 // Only include images that have a local print thumbnail; skip
                 // external/unmapped URLs so the PDF never shows a broken image.
                 const shots = data.images
-                    .map(src => src.replace(/^assets\/(drive|papers|fins|evercheck)\/(.+)\.(png|jpe?g|webp|gif)$/i, 'assets/thumbs/$1/$2.jpg'))
+                    .map(src => src.replace(/^assets\/(drive|papers|fins|evercheck|alcoholfree)\/(.+)\.(png|jpe?g|webp|gif)$/i, 'assets/thumbs/$1/$2.jpg'))
                     .filter(t => /^assets\/thumbs\//.test(t))
                     .map(t => `<figure class="pd-shot"><img src="${t}" alt="" onerror="this.parentNode.style.display='none'"></figure>`);
                 if (shots.length)
@@ -2521,7 +2578,7 @@ const WORKS = [
       img: 'assets/thumbs/drive/1ePXQdvfpJ-jz0Ko8x81mW4Go-GG6Lcbv.jpg', title: '마음을 담아', star: true,
       meta: 'PROGRAMMER · TEAM 5', tags: [['inv', '★ 최우수상'], ['line', 'G-STAR']] },
     { id: 'alcoholfree', field: 'GAME', year: '2025', unit: 'G-03', label: 'VISUAL NOVEL',
-      img: 'assets/thumbs/drive/1gaCl93bfKaSHVaSoRmW0L_XcZ1P5kwGa.jpg', title: 'ALCOHOL FREE', star: true,
+      img: 'assets/thumbs/alcoholfree/toast.jpg', preview: 'assets/thumbs/alcoholfree/toast.gif', title: 'ALCOHOL FREE', star: true,
       meta: 'PROGRAMMER · TEAM 7', tags: [['inv', '★ 우수상'], ['inv', '장려상'], ['line', 'STOVE']] },
     { id: 'rgbline', field: 'GAME', year: '2025', unit: 'G-04', label: 'RHYTHM',
       img: 'assets/thumbs/drive/1AQPQjfcLk8uUyBBZdREkdSsu9lpCmZwS.jpg', title: 'RGB Line',
@@ -2555,8 +2612,11 @@ function youtubeId(id) {
 }
 
 /* Small looping GIFs in the grid, still frames for print and reduced motion. */
-function motionPreview(gif, still, alt) {
-    return `<picture><source media="screen and (prefers-reduced-motion: no-preference)" srcset="${gif}">` +
+function motionPreview(gif, still, alt, wide) {
+    const desktop = wide
+        ? `<source media="screen and (min-width: 601px) and (prefers-reduced-motion: no-preference)" srcset="${wide}">`
+        : '';
+    return `<picture>${desktop}<source media="screen and (prefers-reduced-motion: no-preference)" srcset="${gif}">` +
         `<img src="${still}" alt="${alt}" loading="lazy" decoding="async"></picture>`;
 }
 
@@ -2564,9 +2624,9 @@ function tileHtml(w, opt) {
     opt = opt || {};
     const wide = w.wide && !opt.noWide;
     const yt = youtubeId(w.id);
-    /* Cards with a YouTube video use the video's own thumbnail: maxresdefault, then hqdefault
+    /* Prefer a local preview when supplied. Otherwise use the YouTube thumbnail: maxresdefault, then hqdefault
        (a missing maxres comes back as a 120px placeholder), then the card's local image. */
-    const img = yt
+    const img = yt && !w.preview
         ? `<img src="https://img.youtube.com/vi/${yt}/maxresdefault.jpg" alt="" loading="lazy" data-fb="${w.img}"` +
           ` onload="if(this.naturalWidth<=120&&!this.dataset.hq){this.dataset.hq=1;this.src='https://img.youtube.com/vi/${yt}/hqdefault.jpg'}"` +
           ` onerror="if(!this.dataset.hq){this.dataset.hq=1;this.src='https://img.youtube.com/vi/${yt}/hqdefault.jpg'}else{this.onerror=null;this.src=this.dataset.fb}">`
