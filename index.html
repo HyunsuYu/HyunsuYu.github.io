@@ -1181,12 +1181,7 @@
         <!-- SCREEN 2 : WORKS -->
         <section class="d-screen" id="scr-works">
             <h2 class="section-title glitch-effect">Works</h2>
-            <div class="chip-bar" id="d-work-chips">
-                <button class="chip active" data-f="ALL">ALL<span class="chip-n">8</span></button>
-                <button class="chip" data-f="GFX">GRAPHICS · ENGINE<span class="chip-n">2</span></button>
-                <button class="chip" data-f="TOOLS">TOOLS · WRITING<span class="chip-n">2</span></button>
-                <button class="chip" data-f="GAME">GAMES<span class="chip-n">4</span></button>
-            </div>
+            <div class="chip-bar" id="d-work-chips"></div>
             <div id="d-works"></div>
         </section>
 
@@ -2554,7 +2549,8 @@ function buildChips(el, cats, active, onPick) {
     </script>
     <script>
 /* Work tiles shared by Drafts D / E / F (Draft C tile design). */
-const WORK_FIELDS = { GFX: 'GRAPHICS · ENGINE', TOOLS: 'TOOLS · RESEARCH · WRITING', GAME: 'GAMES' };
+// Keep the filters, on-screen sections and print index in the same order.
+const WORK_FIELDS = { GFX: 'GRAPHICS · ENGINE', GAME: 'GAMES', TOOLS: 'TOOLS · RESEARCH · WRITING' };
 
 const WORKS = [
     { id: 'meshshader', field: 'GFX', year: '2026', unit: 'UNIT 01', label: 'GRADUATION THESIS · 2026', wide: true,
@@ -2648,12 +2644,23 @@ function tileHtml(w, opt) {
     </article>`;
 }
 
-/* The Draft C works layout: three field groups, 3 / 3 / 4 columns. */
+const workGroups = Object.entries(WORK_FIELDS).map(([field, title]) => ({
+    field, title, projects: WORKS.filter(w => w.field === field)
+}));
+
+function worksFiltersHtml() {
+    const chip = (field, name, count) =>
+        `<button class="chip${field === 'ALL' ? ' active' : ''}" data-f="${field}">${name}<span class="chip-n">${count}</span></button>`;
+    return chip('ALL', 'ALL', WORKS.length) + workGroups.map(({field, title, projects}) =>
+        chip(field, field === 'TOOLS' ? 'TOOLS · WRITING' : title, projects.length)
+    ).join('');
+}
+
 function worksGroupsHtml() {
-    const g = f => WORKS.filter(w => w.field === f).map(w => tileHtml(w)).join('');
-    return `<div class="works-group" data-field="GFX"><h3 class="sub-title">${WORK_FIELDS.GFX}</h3><div class="c-grid c-grid-3">${g('GFX')}</div></div>
-        <div class="works-group" data-field="TOOLS"><h3 class="sub-title">${WORK_FIELDS.TOOLS}</h3><div class="c-grid c-grid-3">${g('TOOLS')}${BLOG_TILE}</div></div>
-        <div class="works-group" data-field="GAME"><h3 class="sub-title">${WORK_FIELDS.GAME}</h3><div class="c-grid c-grid-3">${g('GAME')}</div></div>`;
+    return workGroups.map(({field, title, projects}) =>
+        `<div class="works-group" data-field="${field}"><h3 class="sub-title">${title}</h3>` +
+        `<div class="c-grid c-grid-3">${projects.map(w => tileHtml(w)).join('')}${field === 'TOOLS' ? BLOG_TILE : ''}</div></div>`
+    ).join('');
 }
 
     </script>
@@ -2687,6 +2694,7 @@ function worksGroupsHtml() {
                 `<span><span class="rec-title">${r.t}</span>${r.s ? ` <span class="rec-sub">— ${r.s}</span>` : ''}</span></div>`).join('');
 
             /* works */
+            document.getElementById('d-work-chips').innerHTML = worksFiltersHtml();
             document.getElementById('d-works').innerHTML = worksGroupsHtml();
             const chips = [...document.querySelectorAll('#d-work-chips .chip')];
             chips.forEach(c => c.addEventListener('click', () => {
@@ -2773,7 +2781,7 @@ function worksGroupsHtml() {
             if (spot) {
                 const idx = document.createElement('div');
                 idx.className = 'pv-index';
-                idx.innerHTML = `<h3 class="sub-title">Works</h3><table class="pv-works">${WORKS.map(w => `<tr><td class="u">${w.unit}</td>` +
+                idx.innerHTML = `<h3 class="sub-title">Works</h3><table class="pv-works">${workGroups.flatMap(group => group.projects).map(w => `<tr><td class="u">${w.unit}</td>` +
                     `<td class="t"><strong>${w.title}</strong></td><td class="m">${w.meta}</td><td class="st">${w.stat ? w.stat.replace(/^>\s*/, '') : w.tags.map(t => t[1]).join(' · ')}</td></tr>`).join('')}</table>`;
                 spot.replaceWith(idx);
             }
