@@ -629,6 +629,31 @@
             .m-media .modal-gallery img { width: auto; height: 120px; }
         }
 
+        /* Landscape gameplay clips. Preserve the full board, including the HUD. */
+        .m-media.no-video .modal-gallery.motion-gallery {
+            grid-template-columns: repeat(3, minmax(0, 1fr)); padding-right: 0;
+        }
+        .motion-gallery button {
+            padding: 0; border: 0; background: #0c0a0a; min-width: 0;
+            aspect-ratio: 16 / 9; flex: 0 0 min(90%, 352px);
+        }
+        .motion-gallery button:focus-visible { outline: 3px solid var(--accent-color); outline-offset: -3px; }
+        .m-media .motion-gallery img {
+            display: block; width: 100%; height: 100%; aspect-ratio: 16 / 9;
+            border: 0; background: #0c0a0a; cursor: zoom-in;
+        }
+        .c-thumb picture { display: contents; }
+        @media (max-width: 900px) {
+            .motion-gallery { scroll-snap-type: x proximity; }
+            .motion-gallery button { scroll-snap-align: start; }
+        }
+        @media (max-width: 600px) {
+            .modal-overlay:has(.motion-gallery) { padding: 12px; }
+            .modal-container:has(.motion-gallery) { width: 100%; }
+            .modal-container:has(.motion-gallery) .modal-header { padding: 12px 16px; }
+            .modal-body:has(.motion-gallery) { padding: 20px 16px; }
+        }
+
         /* Lightbox Styles */
         .lightbox-overlay {
             display: none;
@@ -1262,7 +1287,8 @@
         const lightbox = document.getElementById('lightbox-overlay');
         const lightboxImg = document.getElementById('lightbox-image');
 
-        function openLightbox(src) {
+        function openLightbox(src, alt = 'Enlarged View') {
+            lightboxImg.alt = alt;
             lightboxImg.src = src;
             lightbox.style.display = 'flex';
         }
@@ -1833,8 +1859,20 @@
                 ],
                 video: '',
                 images: [
-                    'assets/evercheck/cover.jpg',
-                    'assets/evercheck/short-rook.jpg'
+                    'assets/evercheck/watch.gif',
+                    'assets/evercheck/defense-turn.gif',
+                    'assets/evercheck/king-guard.gif',
+                    'assets/evercheck/augments.gif',
+                    'assets/evercheck/cavalry.gif',
+                    'assets/evercheck/dominion.gif'
+                ],
+                motionAlts: [
+                    '킹에게 다가오는 적을 막아 내는 Ever Check 타이틀 화면',
+                    '성벽과 성문을 갖춘 왕국에서 정비를 마치고 방어 턴을 시작하는 장면',
+                    '본진에 침입한 적과 싸우며 킹을 지키는 호위 기물들',
+                    '전열 강화, 성스러운 합창, 기병 돌격 중 한 가지 증강을 고르는 화면',
+                    '기병 돌격을 선택하자 나이트 대열을 따라 번지는 불꽃',
+                    '적 왕국의 깃발이 백기로 바뀌고 주둔군이 아군으로 합류하는 공왕령 선포'
                 ]
             },
             'fins': {
@@ -1996,10 +2034,20 @@
             }
 
             // Image Gallery
-            mGallery.innerHTML = ''; 
+            mGallery.innerHTML = '';
+            mGallery.classList.toggle('motion-gallery', !!data.motionAlts);
             if (data.images && data.images.length > 0) {
                 mGallery.style.display = '';
-                data.images.forEach(src => {
+                data.images.forEach((src, index) => {
+                    if (data.motionAlts) {
+                        const preview = src.replace('assets/', 'assets/thumbs/');
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.innerHTML = motionPreview(preview, preview.replace(/\.gif$/, '.jpg'), data.motionAlts[index]);
+                        button.onclick = () => openLightbox(src, data.motionAlts[index]);
+                        mGallery.appendChild(button);
+                        return;
+                    }
                     const img = document.createElement('img');
                     img.src = src;
                     img.alt = data.title + " Image";
@@ -2019,6 +2067,7 @@
             document.querySelector('.modal-body').scrollTop = 0;
 
             modal.style.display = 'flex';
+            if (data.motionAlts) mGallery.scrollLeft = 0;
             if (location.hash === '#works' && workById(id)) {
                 history.replaceState(history.state, '', '#works/' + id);
             }
@@ -2072,7 +2121,7 @@
                 // Only include images that have a local print thumbnail; skip
                 // external/unmapped URLs so the PDF never shows a broken image.
                 const shots = data.images
-                    .map(src => src.replace(/^assets\/(drive|papers|fins)\/(.+)\.(png|jpe?g|webp|gif)$/i, 'assets/thumbs/$1/$2.jpg'))
+                    .map(src => src.replace(/^assets\/(drive|papers|fins|evercheck)\/(.+)\.(png|jpe?g|webp|gif)$/i, 'assets/thumbs/$1/$2.jpg'))
                     .filter(t => /^assets\/thumbs\//.test(t))
                     .map(t => `<figure class="pd-shot"><img src="${t}" alt="" onerror="this.parentNode.style.display='none'"></figure>`);
                 if (shots.length)
@@ -2465,7 +2514,7 @@ const WORKS = [
       img: 'assets/thumbs/drive/1hL3dtbTbEqQsb75rJ8j2BDkalzJNm7Td.jpg', title: 'More Deeper C++',
       meta: 'WRITER / INSTRUCTOR · 2026.07.30', stat: '> 222p · ISBN · 8 stores', tags: [['inv', 'PUBLISHED'], ['line', 'PAID COURSE']] },
     { id: 'evercheck', field: 'GAME', year: '2026', unit: 'G-01', label: 'CHESS ROGUELIKE · TD', wide: true,
-      img: 'assets/thumbs/evercheck/cover.jpg', title: 'Ever Check', star: true,
+      img: 'assets/thumbs/evercheck/ramparts.jpg', preview: 'assets/thumbs/evercheck/ramparts.gif', title: 'Ever Check', star: true,
       meta: 'SOLO DEV · PC · 출시 준비 중', line: '적의 왕을 쓰러뜨리면 살아남은 수비대가 내 편이 되는 체스 로그라이크 타워디펜스.',
       tags: [['inv', '★ 우수상'], ['line', 'TU GC 2026'], ['line', 'GODOT']] },
     { id: 'hearts', field: 'GAME', year: '2025', unit: 'G-02', label: 'PUZZLE / VN',
@@ -2505,6 +2554,12 @@ function youtubeId(id) {
     return m ? m[1] : null;
 }
 
+/* Small looping GIFs in the grid, still frames for print and reduced motion. */
+function motionPreview(gif, still, alt) {
+    return `<picture><source media="screen and (prefers-reduced-motion: no-preference)" srcset="${gif}">` +
+        `<img src="${still}" alt="${alt}" loading="lazy" decoding="async"></picture>`;
+}
+
 function tileHtml(w, opt) {
     opt = opt || {};
     const wide = w.wide && !opt.noWide;
@@ -2515,6 +2570,8 @@ function tileHtml(w, opt) {
         ? `<img src="https://img.youtube.com/vi/${yt}/maxresdefault.jpg" alt="" loading="lazy" data-fb="${w.img}"` +
           ` onload="if(this.naturalWidth<=120&&!this.dataset.hq){this.dataset.hq=1;this.src='https://img.youtube.com/vi/${yt}/hqdefault.jpg'}"` +
           ` onerror="if(!this.dataset.hq){this.dataset.hq=1;this.src='https://img.youtube.com/vi/${yt}/hqdefault.jpg'}else{this.onerror=null;this.src=this.dataset.fb}">`
+        : w.preview
+        ? motionPreview(w.preview, w.img, w.title)
         : w.fallback
         ? `<img src="${w.img}" onerror="this.onerror=null;this.src='${w.fallback}'" alt="" loading="lazy">`
         : `<img src="${w.img}" alt="" loading="lazy">`;
@@ -2639,6 +2696,7 @@ function worksGroupsHtml() {
         /* PDF view: show every screen, drop interactive chrome, flatten records into a static list */
         function preparePrintScreens(root) {
             root.querySelectorAll('.d-bar, #d-work-chips, .d-go, .c-play').forEach(e => e.remove());
+            root.querySelectorAll('.c-thumb picture source').forEach(source => source.remove());
             root.querySelectorAll('img[loading]').forEach(img => img.removeAttribute('loading')); // lazy images never load off-screen in the print view
             // nothing is clickable on paper: the mail link becomes plain text (other links become QR codes)
             root.querySelectorAll('a[href^="mailto:"]').forEach(a => {
