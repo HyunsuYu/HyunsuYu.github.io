@@ -568,6 +568,8 @@
             border: 1px solid var(--text-color);
         }
 
+        .video-embed video { display: block; width: 100%; height: 100%; object-fit: contain; }
+
         /* Image Gallery */
         .modal-gallery {
             display: flex; gap: 10px; overflow-x: auto;
@@ -1314,6 +1316,7 @@
 
         // --- DATA DATABASE (Projects + Events) ---
         // Updated with Multi-line Markdown support
+        const alcoholFreeTrailer = new URL('assets/alcoholfree/trailer-a.mp4', document.baseURI).href;
         const projectDB = {
             // --- MAIN PROJECTS ---
             'mapgen': {
@@ -1530,7 +1533,7 @@
             },
             'alcoholfree': {
                 title: 'ALCOHOL FREE',
-                links: [['HOMEPAGE', 'https://hyunsuyu.github.io/ALCOHOL-FREE/'], ['STOVE', 'https://store.onstove.com/ko/games/103115'], ['TEASER', 'https://youtu.be/aUPhujbokDo?si=aSG_oEsmnzKGfpgA'], ['VISUAL WAVE DOC', 'https://galvanized-soda-726.notion.site/Visual-Wave-2e315b43f51680ab8ce9d32b5c43773d'], ['VS CODE EXTENSION', 'https://drive.google.com/file/d/1jthhRwlaB8bJXeVXcg_yJlSimpkSPBiJ/view?usp=sharing']],
+                links: [['HOMEPAGE', 'https://hyunsuyu.github.io/ALCOHOL-FREE/'], ['STOVE', 'https://store.onstove.com/ko/games/103115'], ['TRAILER', alcoholFreeTrailer], ['VISUAL WAVE DOC', 'https://galvanized-soda-726.notion.site/Visual-Wave-2e315b43f51680ab8ce9d32b5c43773d'], ['VS CODE EXTENSION', 'https://drive.google.com/file/d/1jthhRwlaB8bJXeVXcg_yJlSimpkSPBiJ/view?usp=sharing']],
                 tags: ['Visual Novel', 'Tools Programmer', 'Unity'],
                 desc: `달콤한 성장 로맨스를 다룬 비주얼 노벨 게임입니다. 
                 
@@ -1551,7 +1554,7 @@
                     'TU Game Challenge 2026 - Merit Award (장려상)',
                     'Publishing offer from Toei Company, Ltd.'
                 ],
-                video: 'https://www.youtube.com/embed/0zjffUXC2mY?si=ZXALTqGyTW0VSl9r',
+                video: alcoholFreeTrailer,
                 videoCover: 'assets/thumbs/alcoholfree/toast.gif',
                 fullSizeStills: true,
                 images: [
@@ -2008,6 +2011,19 @@
             window.open(url, "_blank");
         }
 
+        function clearModalVideo() {
+            const player = mVideoContainer.querySelector('video');
+            if (player) {
+                player.pause();
+                player.removeAttribute('src');
+                player.load();
+                player.remove();
+            }
+            mVideoContainer.querySelector('.video-cover')?.remove();
+            mVideo.removeAttribute('src');
+            mVideo.hidden = true;
+        }
+
         function openModal(id) {
             const data = projectDB[id];
             if(!data) {
@@ -2050,35 +2066,40 @@
                 });
             }
 
-            // A local poster keeps the project artwork independent of the video host.
-            mVideoContainer.querySelector('.video-cover')?.remove();
-            mVideo.hidden = false;
+            clearModalVideo();
+            mVideoContainer.style.display = data.video ? 'block' : 'none';
             if (data.video && data.videoCover) {
-                mVideoContainer.style.display = 'block';
-                mVideo.removeAttribute('src');
-                mVideo.hidden = true;
+                // Keep the animated preview lightweight until the visitor presses play.
                 const cover = document.createElement('button');
                 cover.type = 'button';
                 cover.className = 'video-cover';
-                cover.setAttribute('aria-label', data.title + ' YouTube 영상 재생');
+                cover.setAttribute('aria-label', data.title + ' 트레일러 재생');
                 const wide = data.videoCover.replace('assets/thumbs/', 'assets/');
-                cover.innerHTML = motionPreview(data.videoCover, data.videoCover.replace(/\.gif$/, '.jpg'), '', wide) +
-                    '<span class="c-play">▶ YouTube</span>';
+                const still = data.videoCover.replace(/\.gif$/, '.jpg');
+                cover.innerHTML = motionPreview(data.videoCover, still, '', wide) +
+                    '<span class="c-play">▶ TRAILER</span>';
                 cover.onclick = () => {
-                    const url = new URL(data.video);
-                    url.searchParams.set('autoplay', '1');
-                    cover.remove();
-                    mVideo.hidden = false;
-                    mVideo.src = url.href;
-                    mVideo.focus();
+                    const player = document.createElement('video');
+                    player.controls = true;
+                    player.playsInline = true;
+                    player.poster = still;
+                    player.setAttribute('aria-label', data.title + ' 트레일러');
+                    player.src = data.video;
+                    cover.replaceWith(player);
+                    player.focus({ preventScroll: true });
+                    player.play().catch(() => {
+                        // Keep native controls if autoplay is blocked. Offer a retry on load errors.
+                        if (!player.isConnected || !player.error) return;
+                        cover.querySelector('.c-play').textContent = '▶ 재생 다시 시도';
+                        cover.setAttribute('aria-label', data.title + ' 트레일러 재생 다시 시도');
+                        player.replaceWith(cover);
+                        cover.focus({ preventScroll: true });
+                    });
                 };
                 mVideoContainer.appendChild(cover);
             } else if (data.video) {
-                mVideoContainer.style.display = 'block';
+                mVideo.hidden = false;
                 mVideo.src = data.video;
-            } else {
-                mVideoContainer.style.display = 'none';
-                mVideo.src = '';
             }
 
             // Image Gallery
@@ -2131,7 +2152,7 @@
                 history.replaceState(history.state, '', '#works');
             }
             modal.style.display = 'none';
-            mVideo.src = ''; 
+            clearModalVideo();
             document.body.style.overflow = 'auto'; 
         }
 
@@ -2620,6 +2641,7 @@ function tileHtml(w, opt) {
     opt = opt || {};
     const wide = w.wide && !opt.noWide;
     const yt = youtubeId(w.id);
+    const hasVideo = yt || projectDB[w.id]?.videoCover;
     /* Prefer a local preview when supplied. Otherwise use the YouTube thumbnail: maxresdefault, then hqdefault
        (a missing maxres comes back as a 120px placeholder), then the card's local image. */
     const img = yt && !w.preview
@@ -2633,7 +2655,7 @@ function tileHtml(w, opt) {
         : `<img src="${w.img}" alt="" loading="lazy">`;
     return `<article class="c-tile${wide ? ' c-wide' : ''}" data-field="${w.field}" onclick="openModal('${w.id}')">
         <div class="c-head"><span>${w.unit}</span><span>${w.label}</span></div>
-        <div class="c-thumb${w.top ? ' c-thumb-top' : ''}">${img}${yt ? '<span class="c-play">▶ VIDEO</span>' : ''}</div>
+        <div class="c-thumb${w.top ? ' c-thumb-top' : ''}">${img}${hasVideo ? '<span class="c-play">▶ VIDEO</span>' : ''}</div>
         <div class="c-info">
             <h3>${w.title}${w.star ? ' ⭐' : ''}</h3>
             <p class="c-meta">${w.meta}</p>
