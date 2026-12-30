@@ -2709,7 +2709,7 @@ function worksGroupsHtml() {
             });
 
             /* profile */
-            document.getElementById('d-spot').innerHTML = tileHtml(workById('meshshader')) + tileHtml(workById('mapgen'));
+            document.getElementById('d-spot').innerHTML = tileHtml(workById('evercheck')) + tileHtml(workById('alcoholfree'));
             const latest = sortedRecords(RECORDS.filter(r => r.hl)).slice(0, 5);
             document.getElementById('d-latest').innerHTML = latest.map(r =>
                 `<div class="rec-row"><span class="rec-date">${r.d || '—'}</span><span class="rec-cat"><span class="tag-inv">${RECORD_SHORT[r.cat]}</span></span>` +
